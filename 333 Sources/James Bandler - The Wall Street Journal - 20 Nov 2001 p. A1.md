@@ -15,3 +15,5 @@ tags: [gemara-source]
 
 ### James Bandler - The Wall Street Journal - 20 Nov 2001 p. A1
 
+The Muslims also deal with this. It's not religious
+Others say it was religious.

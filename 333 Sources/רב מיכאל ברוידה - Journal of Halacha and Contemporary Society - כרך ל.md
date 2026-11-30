@@ -15,3 +15,7 @@ tags: [gemara-source]
 
 ### רב מיכאל ברוידה - Journal of Halacha and Contemporary Society - כרך ל
 
+It happened during the summer
+They wanted to establish something to thank god for saving us, but it didn't last
+Someone wanted to get a holiday, and lincoln said sure.
+They wanted it to be religious, but someone said no. Or yes
