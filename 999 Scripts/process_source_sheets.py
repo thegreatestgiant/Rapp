@@ -292,10 +292,15 @@ AUTHOR_CANONICAL_MAP = {
     'סדר הדורות': 'רבי יחיאל היילפרין',
     'ילקוט שמעוני': 'ילקוט שמעוני',
     'הגרי"ז הלוי': 'הגרי"ז הלוי',
-    'הנצי"ב מולוז\'ין': 'הנצי"ב מולוז\'ין',
+    'הנצי"ב מולוז\'ין': "הנצי''ב",
+    'הנצי\'\'ב מולוז\'ין': "הנצי''ב",
+    'הנצי"ב מוולוז\'ין': "הנצי''ב",
+    'הנצי\'\'ב מוולוז\'ין': "הנצי''ב",
+    'הנצי"ב': "הנצי''ב",
+    'נצי"ב': "הנצי''ב",
     'במדבר רבה': 'מדרש רבה',
     'רות רבה': 'מדרש רבה',
-    'העמק דבר': 'הנצי"ב מולוז\'ין',
+    'העמק דבר': "הנצי''ב",
     'זית רענן': 'מגן אברהם',
     'סוכת שלם': 'רבי שמריהו שולמן',
     'בית יעקב': 'רבי יעקב בן שמואל מצויזמיר',
@@ -768,6 +773,22 @@ def parse_citation(citation):
     # Wall Street Journal Thanksgiving article by James Bandler
     if 'James Bandler' in c_str or 'Hard Line on Turkey' in c_str:
         return "James Bandler", "The Wall Street Journal", "20 Nov 2001 p. A1", False, None
+
+    # Seder Eliyahu Rabbah / Midrash
+    m_eliyahu = re.search(r'אליהו\s+רבה\s*(?:\(איש\s+שלום\))?\s*פרשה\s+([א-ת0-9]+)', c_str)
+    if m_eliyahu:
+        return "אליהו", "רבה", f"פרשה {m_eliyahu.group(1)}", False, None
+
+    # Ha'amek Davar on Chumash by Netziv
+    m_hd = re.search(r'העמק\s+דבר\s+(?:על\s+)?([א-ת]+)\s+(פרק\s+[א-ת0-9]+(?:\s+פסוק\s+[א-ת0-9]+)?)', c_str)
+    if m_hd:
+        return "הנצי''ב", f"העמק דבר על {m_hd.group(1)}", m_hd.group(2).strip(), False, None
+
+    # Midrash Tanchuma with Buber recension or parsha/siman
+    m_tanchuma = re.search(r'מדרש\s+תנחומא\s*(?:\((בובר)\))?\s*(פרשת\s+[א-ת\s]+?)\s+(סימן\s+[א-ת0-9]+.*)', c_str)
+    if m_tanchuma:
+        rec = f" ({m_tanchuma.group(1)})" if m_tanchuma.group(1) else ""
+        return "מדרש תנחומא", f"{m_tanchuma.group(2).strip()}{rec}", m_tanchuma.group(3).strip(), False, None
 
     # 1. English citation heuristic parsing
     if is_line_english(c_str):
@@ -1605,8 +1626,16 @@ def match_existing_source(author, book, location):
 
             book_match = False
             if candidate_book:
-                if difflib.SequenceMatcher(None, norm_book, normalize_text_for_match(candidate_book)).ratio() >= 0.7:
+                cand_norm_b = normalize_text_for_match(candidate_book)
+                if norm_book == cand_norm_b:
                     book_match = True
+                else:
+                    strip_pfx = lambda s: re.sub(r'^(?:מסכת|ספר|פירוש|שות|שו"ת|חלק)\s*', '', s)
+                    nb_core = strip_pfx(norm_book)
+                    cb_core = strip_pfx(cand_norm_b)
+                    if nb_core and cb_core:
+                        if difflib.SequenceMatcher(None, nb_core, cb_core).ratio() >= 0.7:
+                            book_match = True
             else:
                 # 2-part filename (Author - Location) where book == author or book is omitted
                 if norm_book == norm_author or not norm_book:
@@ -1842,7 +1871,7 @@ def extract_sources_and_images(pdf_path):
                                 dh = candidate
                 if dh and not dh.startswith("אות "):
                     dh = re.sub(r'^\s*[\(\)][א-ת0-9\s\'\"״׳]+[\(\)]\s*', '', dh).strip()
-                    dh = re.sub(r'^[-\s:;*]+|[-\s:;*]+$', '', dh).strip()
+                    dh = re.sub(r'^[-\s:;*/]+|[-\s:;*/]+$', '', dh).strip()
             except ValueError:
                 pass
 
