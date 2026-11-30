@@ -8,5 +8,6 @@
     "print"
   ],
   "nativeMenus": true,
-  "accentColor": ""
+  "accentColor": "",
+  "showRibbon": true
 }
