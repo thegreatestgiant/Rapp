@@ -301,6 +301,11 @@ AUTHOR_CANONICAL_MAP = {
     'במדבר רבה': 'מדרש רבה',
     'רות רבה': 'מדרש רבה',
     'העמק דבר': "הנצי''ב",
+    'ספר הישר': 'רבנו תם',
+    'ספר הישר לר"ת': 'רבנו תם',
+    "ספר הישר לר''ת": 'רבנו תם',
+    'אבן האזל': 'רבי איסר זלמן מלצר',
+    'ספר אבן האזל': 'רבי איסר זלמן מלצר',
     'זית רענן': 'מגן אברהם',
     'סוכת שלם': 'רבי שמריהו שולמן',
     'בית יעקב': 'רבי יעקב בן שמואל מצויזמיר',
@@ -790,6 +795,17 @@ def parse_citation(citation):
         rec = f" ({m_tanchuma.group(1)})" if m_tanchuma.group(1) else ""
         return "מדרש תנחומא", f"{m_tanchuma.group(2).strip()}{rec}", m_tanchuma.group(3).strip(), False, None
 
+    # Sefer HaYashar le-Rabbeinu Tam
+    m_yashar = re.search(r'ספר\s+הישר\s+לר["״\'׳]?ת\s*(?:\(([^)]+)\))?\s*(סימן\s+[א-ת0-9]+.*)', c_str)
+    if m_yashar:
+        rec = f" ({m_yashar.group(1)})" if m_yashar.group(1) else ""
+        return "רבנו תם", f"ספר הישר{rec}", m_yashar.group(2).strip(), False, None
+
+    # Even HaAzel on Rambam by Rabbi Isser Zalman Meltzer
+    m_even = re.search(r'אבן\s+האזל\s+(הלכות\s+[א-ת\s]+?)\s+(פרק\s+[א-ת0-9]+(?:\s+הלכה\s+[א-ת0-9]+)?)', c_str)
+    if m_even:
+        return "רבי איסר זלמן מלצר", f"אבן האזל {m_even.group(1).strip()}", m_even.group(2).strip(), False, None
+
     # 1. English citation heuristic parsing
     if is_line_english(c_str):
         c = re.sub(r'^\s*\(?\s*\d+[\)\.\-:]?\s*', '', c_str).strip()
@@ -1079,6 +1095,11 @@ def parse_citation(citation):
         'ספר תרומת הדשן': ('רבי ישראל איסרלן', 'תרומת הדשן'),
         'מפניני הרב': ('הרב צבי שכטר', 'מפניני הרב'),
         'ספר מפניני הרב': ('הרב צבי שכטר', 'מפניני הרב'),
+        'ספר הישר לר"ת': ('רבנו תם', 'ספר הישר'),
+        "ספר הישר לר''ת": ('רבנו תם', 'ספר הישר'),
+        'ספר הישר': ('רבנו תם', 'ספר הישר'),
+        'אבן האזל': ('רבי איסר זלמן מלצר', 'אבן האזל'),
+        'ספר אבן האזל': ('רבי איסר זלמן מלצר', 'אבן האזל'),
     }
     m_pfx = re.match(r'^(?:הגריד"?ס|הגריד\'\'ס)\s*[-—:]\s*', clean)
     pfx_author = None
