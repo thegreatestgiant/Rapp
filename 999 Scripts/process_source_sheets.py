@@ -779,6 +779,10 @@ def parse_citation(citation):
     if 'James Bandler' in c_str or 'Hard Line on Turkey' in c_str:
         return "James Bandler", "The Wall Street Journal", "20 Nov 2001 p. A1", False, None
 
+    # Kovetz Noam Vol. 6 p. 35 (Rabbi Shlomo David Kahana)
+    if re.search(r'^נועם\s+ח["״\'׳]?ו\s+ד[\'׳]?\s*ל["״\'׳]?ה', c_str):
+        return "רבי שלמה דוד כהנא", "נועם", "ח''ו ד׳ ל''ה", False, None
+
     # Seder Eliyahu Rabbah / Midrash
     m_eliyahu = re.search(r'אליהו\s+רבה\s*(?:\(איש\s+שלום\))?\s*פרשה\s+([א-ת0-9]+)', c_str)
     if m_eliyahu:
@@ -1963,9 +1967,9 @@ def process_source(source_data, sheet_stem, subject, seen_in_sheet=None):
     dh = source_data.get("dibur_hamatchil")
     img_names = source_data["image_filenames"]
 
-    display_author = sanitize_filename(author)[:60].strip()
-    display_book = sanitize_filename(book)[:60].strip()
-    display_loc = sanitize_filename(location)[:60].strip()
+    display_author = sanitize_filename(author)[:80].strip()
+    display_book = sanitize_filename(book)[:80].strip()
+    display_loc = sanitize_filename(location)[:120].strip()
 
     title_parts = [display_author]
     if display_book and display_book != display_author:
@@ -1974,8 +1978,8 @@ def process_source(source_data, sheet_stem, subject, seen_in_sheet=None):
         title_parts.append(display_loc)
 
     file_base = " - ".join(title_parts)
-    if len(file_base) > 100:
-        file_base = file_base[:100].strip()
+    if len(file_base) > 150:
+        file_base = file_base[:150].strip()
     file_name = f"{file_base}.md"
     
     heading_to_use = dh if dh else file_base
