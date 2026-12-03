@@ -257,6 +257,9 @@ AUTHOR_CANONICAL_MAP = {
     "שו''ת נחלת שבעה": 'רבי שמואל הלוי',
     'ספר נחלת שבעה': 'רבי שמואל הלוי',
     'מגן אברהם': 'מגן אברהם',
+    'ווהר': 'זוהר',
+    'מדרש שמואל': 'מדרש שמואל',
+    'מדרש תנאים': 'מדרש תנאים',
     'קובץ': 'רבי אלחנן וסרמן',
     'קובץ שעורים': 'רבי אלחנן וסרמן',
     'מנחת אשר': 'רבי אשר וייס',
@@ -783,21 +786,47 @@ def parse_citation(citation):
     if re.search(r'^נועם\s+ח["״\'׳]?ו\s+ד[\'׳]?\s*ל["״\'׳]?ה', c_str):
         return "רבי שלמה דוד כהנא", "נועם", "ח''ו ד׳ ל''ה", False, None
 
-    # Seder Eliyahu Rabbah / Midrash
-    m_eliyahu = re.search(r'אליהו\s+רבה\s*(?:\(איש\s+שלום\))?\s*פרשה\s+([א-ת0-9]+)', c_str)
+    # Seder Eliyahu Rabbah / Zuta
+    m_eliyahu = re.search(r'אליהו\s+(רבה|זוטא)\s*(?:[\(\[][^)\]]*[\)\]]|[^א-ת\n]*שלום[\)\]])?\s*פרשה\s+([א-ת0-9]+)', c_str)
     if m_eliyahu:
-        return "אליהו", "רבה", f"פרשה {m_eliyahu.group(1)}", False, None
+        return "אליהו", m_eliyahu.group(1), f"פרשה {m_eliyahu.group(2)}", False, None
 
     # Ha'amek Davar on Chumash by Netziv
     m_hd = re.search(r'העמק\s+דבר\s+(?:על\s+)?([א-ת]+)\s+(פרק\s+[א-ת0-9]+(?:\s+פסוק\s+[א-ת0-9]+)?)', c_str)
     if m_hd:
         return "הנצי''ב", f"העמק דבר על {m_hd.group(1)}", m_hd.group(2).strip(), False, None
 
-    # Midrash Tanchuma with Buber recension or parsha/siman
-    m_tanchuma = re.search(r'מדרש\s+תנחומא\s*(?:\((בובר)\))?\s*(פרשת\s+[א-ת\s]+?)\s+(סימן\s+[א-ת0-9]+.*)', c_str)
+    # Midrash Tanchuma with recension (e.g. Buber, Warsaw) or parsha/siman
+    m_tanchuma = re.search(r'מדרש\s+תנחומא\s*(?:\(([^)]+)\))?\s*(פרשת\s+[א-ת\s]+?)\s+(סימן\s+[א-ת0-9]+.*)', c_str)
     if m_tanchuma:
         rec = f" ({m_tanchuma.group(1)})" if m_tanchuma.group(1) else ""
         return "מדרש תנחומא", f"{m_tanchuma.group(2).strip()}{rec}", m_tanchuma.group(3).strip(), False, None
+
+    # Midrash Shmuel
+    m_shmuel = re.search(r'מדרש\s+שמואל\s*(?:\(([^)]+)\))?\s*(פרשה\s+[א-ת0-9]+)', c_str)
+    if m_shmuel:
+        book_val = m_shmuel.group(1).strip() if m_shmuel.group(1) else "מדרש שמואל"
+        return "מדרש שמואל", book_val, m_shmuel.group(2).strip(), False, None
+
+    # Midrash Tannaim
+    m_tannaim = re.search(r'מדרש\s+(?:תנאים\s+)?(ל[א-ת]+)\s+(פרק\s+[א-ת0-9]+(?:\s+פסוק\s+[א-ת0-9]+)?)', c_str)
+    if m_tannaim:
+        return "מדרש תנאים", m_tannaim.group(1).strip(), m_tannaim.group(2).strip(), False, None
+
+    # Pesikta Rabbati
+    m_pesikta = re.search(r'פסיקתא\s+רבתי\s*(?:\([^)]+\))?\s*(פרשה\s+[א-ת0-9]+|פיסקא\s+.*)', c_str)
+    if m_pesikta:
+        return "פסיקתא רבתי", "פסיקתא רבתי", m_pesikta.group(1).strip(), False, None
+
+    # Pirkei DeRabbi Eliezer (Chorov)
+    m_pdre = re.search(r'פרקי\s+דרבי\s+אליעזר\s*(?:\([^)]+\))?\s*[-\s]*"?(חורב)"?\s*(פרק\s+[א-ת0-9]+)', c_str)
+    if m_pdre:
+        return "פרקי דרבי אליעזר", m_pdre.group(1).strip(), m_pdre.group(2).strip(), False, None
+
+    # Zohar (including OCR 'ווהר' misread)
+    m_zohar = re.search(r'(?:זוהר|ווהר)\s+(כרך\s+[א-ת]\s*(?:\([^)]+\))?\s*פרשת\s+[א-ת\s]+?)\s+(דף\s+[א-ת0-9]+\s+עמוד\s+[א-ת0-9]+)', c_str)
+    if m_zohar:
+        return "זוהר", m_zohar.group(1).strip(), m_zohar.group(2).strip(), False, None
 
     # Sefer HaYashar le-Rabbeinu Tam
     m_yashar = re.search(r'ספר\s+הישר\s+לר["״\'׳]?ת\s*(?:\(([^)]+)\))?\s*(סימן\s+[א-ת0-9]+.*)', c_str)
@@ -1746,14 +1775,15 @@ def extract_sources_and_images(pdf_path):
             raw_decoded = decode_text(raw) if not is_ocr else raw
             lines = [l.strip() for l in raw.splitlines() if l.strip()]
             found_num = None
+            num_pat = r'^\(?\s*(\d{1,2})\s*(?:[\)\(\.\-]|:(?!\d)|(?=[\u0590-\u05FF]))' if is_ocr else r'^\(?\s*(\d{1,2})\s*(?:[\)\.\-]|:(?!\d))'
             for l in lines:
-                m = re.search(r'^\(?\s*(\d{1,2})\s*(?:[\)\.\-]|:(?!\d))', l) or re.search(r'\(?\s*(\d{1,2})\s*\)?$', l)
+                m = re.search(num_pat, l) or re.search(r'\(?\s*(\d{1,2})\s*\)?$', l)
                 if m:
                     found_num = int(m.group(1))
                     break
 
             has_num_prefix = any(
-                re.search(r'^\(?\s*\d{1,2}\s*(?:[\)\.\-]|:(?!\d))', l) or 
+                re.search(num_pat, l) or 
                 re.search(r'\(?\s*\d{1,2}\s*\)?$', l) or
                 re.search(r'\b\d{1,2}\s*\)', l)
                 for l in lines
