@@ -14,3 +14,4 @@ tags: [gemara-source]
 > *(Cropped from playing ball)*
 
 ### Heinrich W. Guggenheimer - Jerusalem Talmud Taanit - 4-5
+The issue was gambling
