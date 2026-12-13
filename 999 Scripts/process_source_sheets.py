@@ -182,7 +182,7 @@ def decode_line(line):
         return line
     rev = line[::-1]
     res = [QWERTY_TO_HEBREW.get(ch, ch) for ch in rev]
-    decoded = "".join(res).replace('\x1b', '"').replace('\x18', '')
+    decoded = "".join(res).replace('\x1b', '"').replace('\x1c', '"').replace('\x18', '')
     decoded = re.sub(r'\d+', lambda m: m.group(0)[::-1], decoded)
     return decoded
 
@@ -822,9 +822,10 @@ def parse_citation(citation):
         return "רבי שלמה דוד כהנא", "נועם", "ח''ו ד׳ ל''ה", False, None
 
     # Seder Eliyahu Rabbah / Zuta
-    m_eliyahu = re.search(r'אליהו\s+(רבה|זוטא)\s*(?:[\(\[][^)\]]*[\)\]]|[^א-ת\n]*שלום[\)\]])?\s*(פרשה\s+[א-ת0-9]+(?:\s+ד["״\'\']{1,2}ה\s+.+)?)', c_str)
+    m_eliyahu = re.search(r'אליהו\s+(רבה|זוטא)\s*(?:[\(\[][^)\]]*[\)\]]|\)[^(\n]*\(|[^א-ת\n]*שלום[\)\]])?\s*(פרשה\s+[א-ת0-9]+(?:\s+ד["״\'\']{1,2}ה\s+.+)?)', c_str)
     if m_eliyahu:
-        return "אליהו", m_eliyahu.group(1), m_eliyahu.group(2).strip(), False, None
+        eliyahu_book = f"תנא דבי אליהו {m_eliyahu.group(1)}" if "תנא דבי אליהו" in c_str else m_eliyahu.group(1)
+        return "אליהו", eliyahu_book, m_eliyahu.group(2).strip(), False, None
 
     # Ha'amek Davar on Chumash by Netziv
     m_hd = re.search(r'העמק\s+דבר\s+(?:על\s+)?([א-ת]+)\s+(פרק\s+[א-ת0-9]+(?:\s+פסוק\s+[א-ת0-9]+)?)', c_str)
@@ -832,7 +833,7 @@ def parse_citation(citation):
         return "הנצי''ב", f"העמק דבר על {m_hd.group(1)}", m_hd.group(2).strip(), False, None
 
     # Midrash Tanchuma with recension (e.g. Buber, Warsaw) or parsha/siman
-    m_tanchuma = re.search(r'מדרש\s+תנחומא\s*(?:\(([^)]+)\))?\s*(פרשת\s+[א-ת\s]+?)\s+(סימן\s+[א-ת0-9]+.*)', c_str)
+    m_tanchuma = re.search(r'מדרש\s+תנחומא\s*(?:[()]([^()]+)[()])?\s*(פרשת\s+[א-ת\s]+?)\s+(סימן\s+[א-ת0-9]+.*)', c_str)
     if m_tanchuma:
         rec = f" ({m_tanchuma.group(1)})" if m_tanchuma.group(1) else ""
         return "מדרש תנחומא", f"{m_tanchuma.group(2).strip()}{rec}", m_tanchuma.group(3).strip(), False, None
@@ -1050,6 +1051,15 @@ def parse_citation(citation):
         'ספר תפארת ישראל להמהר"ל': ("מהר''ל", 'תפארת ישראל'),
         "ספר תפארת ישראל להמהר''ל": ("מהר''ל", 'תפארת ישראל'),
         'רבנו בחיי': ('רבנו בחיי', 'פירוש רבנו בחיי'),
+        'רבינו בחיי': ('רבנו בחיי', 'פירוש רבנו בחיי'),
+        'ספר תורת המנחה לרבי יעקב סקילי': ('רבי יעקב סקילי', 'תורת המנחה'),
+        'ספר תורת המנחה': ('רבי יעקב סקילי', 'תורת המנחה'),
+        'תורת המנחה': ('רבי יעקב סקילי', 'תורת המנחה'),
+        'קרן אורה': ('רבי יצחק מקרלין', 'קרן אורה'),
+        'ספר מגד גבעות עולם': ('רבי מיכל שורקין', 'מגד גבעות עולם'),
+        'מגד גבעות עולם': ('רבי מיכל שורקין', 'מגד גבעות עולם'),
+        'ספר מורה הנבוכים': ('רמב"ם', 'מורה הנבוכים'),
+        'מורה הנבוכים': ('רמב"ם', 'מורה הנבוכים'),
         'דבר אברהם': ('רבי אברהם דובער כהנא שפירא', 'שו"ת דבר אברהם'),
         'אגלי טל': ('אבני נזר', 'אגלי טל'),
         'שמע שלמה': ('הרב שלמה משה עמאר', 'שו"ת שמע שלמה'),
@@ -1282,8 +1292,12 @@ def parse_citation(citation):
                     elif sefer_key == 'שיעורים לזכר אבא מרי':
                         location = 'חלק א עמוד רכח'
                         book = resp_book
-                    elif sefer_key == 'רבנו בחיי':
+                    elif sefer_key in ['רבנו בחיי', 'רבינו בחיי']:
                         book = extra_clean
+                    elif sefer_key == 'קרן אורה':
+                        book = f"{resp_book} {extra_book}".strip()
+                    elif sefer_key in ['ספר מגד גבעות עולם', 'מגד גבעות עולם']:
+                        book = resp_book
                     elif sefer_key in ['ספר הליקוטים', 'הליקוטים']:
                         extra_clean = re.sub(r'^ספר\s+', '', extra_book).strip()
                         if extra_clean:
@@ -1480,8 +1494,12 @@ def parse_citation(citation):
                     elif sefer_key == 'שיעורים לזכר אבא מרי':
                         location = 'חלק א עמוד רכח'
                         book = resp_book
-                    elif sefer_key == 'רבנו בחיי':
+                    elif sefer_key in ['רבנו בחיי', 'רבינו בחיי']:
                         book = extra_clean
+                    elif sefer_key == 'קרן אורה':
+                        book = f"{resp_book} {extra_book}".strip()
+                    elif sefer_key in ['ספר מגד גבעות עולם', 'מגד גבעות עולם']:
+                        book = resp_book
                     else:
                         book = resp_book
             else:
