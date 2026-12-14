@@ -20,7 +20,10 @@ Audited `111 Source Sheets/women tefillin.md` (`000 Source PDFs/women tefillin.p
    - Added `תהלה לדוד`, `ספר תהלה לדוד`, `כף החיים`, and `ספר כף החיים` to `AUTHOR_CANONICAL_MAP`.
    - Added `תהלה לדוד על אורח חיים`, `ספר תהלה לדוד על אורח חיים`, `תהלה לדוד`, `ספר תהלה לדוד`, `כף החיים`, and `ספר כף החיים` to `RESPONSA_SPECIAL_MAP`.
    - Verified via `parse_citation()` that both headers parse cleanly without audit flags.
-5. **Result**: **15/15 sources fully verified, 0 audit flags, 0 broken embeds, 0 missing images, 0 spurious author notes.**
+5. **Multi-Sheet Heading Partitioning (#3 Tosafos Eruvin 96a)**:
+   - **Issue**: [`333 Sources/תוספות - מסכת עירובין - דף צו עמוד א.md`](file:///home/sean/Obsidian/Rapp/333%20Sources/%D7%AA%D7%95%D7%A1%D7%A4%D7%95%D7%AA%20-%20%D7%9E%D7%A1%D7%9B%D7%AA%20%D7%A2%D7%99%D7%A8%D7%95%D7%91%D7%99%D7%9F%20-%20%D7%93%D7%A3%20%D7%A6%D7%95%20%D7%A2%D7%9E%D7%95%D7%93%20%D7%90.md) is shared between `women tefillin` (D"H `דילמא סבר לה כר' יוסי`) and `tefillin chol hamoed` (D"H `ימים וכו' פרט לשבתות וי"ט`). Both sheets previously embedded `#תוספות - מסכת עירובין - דף צו עמוד א`, pulling the `tefillin chol hamoed` notes into `women tefillin`.
+   - **Resolution**: Partitioned the note by Dibur Hamatchil into `### ימים וכו' פרט לשבתות וי"ט` (preserving existing `tefillin chol hamoed` study notes) and `### דילמא סבר לה כר' יוסי דאמר נשים סומכות רשות` (`women tefillin`), and updated the embeds in [`111 Source Sheets/tefillin chol hamoed.md`](file:///home/sean/Obsidian/Rapp/111%20Source%20Sheets/tefillin%20chol%20hamoed.md) and [`111 Source Sheets/women tefillin.md`](file:///home/sean/Obsidian/Rapp/111%20Source%20Sheets/women%20tefillin.md) to point to their respective DH headings.
+6. **Result**: **15/15 sources fully verified, 0 audit flags, 0 broken embeds, 0 missing images, 0 spurious author notes.**
 
 ---
 
@@ -30,7 +33,7 @@ Audited `111 Source Sheets/women tefillin.md` (`000 Source PDFs/women tefillin.p
 |---|---|---|---|---|
 | 1 | `תלמוד בבלי - מסכת שבת - דף כג עמוד א` | [[תלמוד בבלי]] | ✅ Verified | Clean Bavli citation |
 | 2 | `תלמוד בבלי - מסכת עירובין - דף צו עמוד א וב` | [[תלמוד בבלי]] | ✅ Verified | Anchor: `#דתניא` |
-| 3 | `תוספות - מסכת עירובין - דף צו עמוד א` | [[תוספות]] | ✅ Verified | Clean Tosafos citation |
+| 3 | `תוספות - מסכת עירובין - דף צו עמוד א` | [[תוספות]] | 🔧 **Fixed** | Partitioned by DH (`#דילמא סבר לה כר' יוסי דאמר נשים סומכות רשות` & `#ימים וכו' פרט לשבתות וי"ט`) |
 | 4 | `רמב''ם - הלכות ציצית - פרק ג הלכה ט` | [[רמב''ם]] | ✅ Verified | Clean Rambam citation |
 | 5 | `תלמוד ירושלמי - מסכת ברכות - פרק ב דף ד טור ג -ה''ג` | [[תלמוד ירושלמי]] | ✅ Verified | Clean Yerushalmi citation |
 | 6 | `שולחן ערוך - אורח חיים - סימן תקפט סעיף ו` | [[שולחן ערוך]] | ✅ Verified | Clean SA citation |
