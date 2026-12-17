@@ -5,3 +5,5 @@
 .obsidian/workspace
 .obsidian/workspace.json
 .obsidian/workspaces.json
+__pycache__/
+*.pyc
