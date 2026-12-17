@@ -1,5 +1,5 @@
 ---
-subject: "[[Gemara]]"
+subject: "[[Halacha]]"
 season: Fall
 year: "2026"
 test_target: Final
