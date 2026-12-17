@@ -40,7 +40,7 @@ pdf_source: "[[universe.pdf]]"
 ![[הרבי מליובאוויטש - A Letter on Science and Judaism - Challenge p. 145#הרבי מליובאוויטש - A Letter on Science and Judaism - Challenge p. 145]]
 
 ## 10
-![[אליהו - זוטא - פרשה ג#אליהו - זוטא - פרשה ג]]
+![[אליהו - זוטא - פרשה ג#universe]]
 
 ## 11
 ![[רבי שמעון שוואב - How Old is the Universe - Challenge p. 165#רבי שמעון שוואב - How Old is the Universe - Challenge p. 165]]
