@@ -43,6 +43,7 @@ Follow this strict order of operations: **review past logs, fix the sheet and va
 1. **Patch `999 Scripts/process_source_sheets.py`**:
    - Trace fallback-author or title-splitting bugs to `KNOWN_AUTHORS`, `AUTHOR_CANONICAL_MAP`, `RESPONSA_SPECIAL_MAP`, or header regexes.
    - Patch the script and verify with `parse_citation()` that the problematic PDF headers parse cleanly with `audit_needed=False`.
+   - **Mandatory Regression Test**: Any time you edit `999 Scripts/process_source_sheets.py`, test it before finishing (e.g., `.venv/bin/python -m py_compile process_source_sheets.py` and run `process_source_sheets.py` on the audited PDF or `--help` + `parse_citation()` checks) to ensure no syntax or runtime regressions were introduced.
 2. **Log the Audit**:
    - Write `Logs/<Topic>_Audit.md` summarizing flagged fixes, multi-sheet/disambiguation updates, script patches, and a full `N/N` verification table.
 3. **Git Policy**:

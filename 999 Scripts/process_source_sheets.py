@@ -1001,6 +1001,8 @@ def parse_citation(citation):
     clean = re.sub(r"\s+", " ", clean).strip()
     # Check for known responsa sefarim where book title implies author
     RESPONSA_SPECIAL_MAP = {
+        'עשרה מאמרות': ('רבי מנחם עזריה מפאנו', 'עשרה מאמרות'),
+        'ספר עשרה מאמרות': ('רבי מנחם עזריה מפאנו', 'עשרה מאמרות'),
         'משנה הלכות': ('רבי מנשה קליין', 'שו"ת משנה הלכות'),
         'שו"ת משנה הלכות': ('רבי מנשה קליין', 'שו"ת משנה הלכות'),
         "שו''ת משנה הלכות": ('רבי מנשה קליין', 'שו"ת משנה הלכות'),
@@ -2159,6 +2161,8 @@ def process_source(source_data, sheet_stem, subject, seen_in_sheet=None):
     file_base = " - ".join(title_parts)
     if len(file_base) > 150:
         file_base = file_base[:150].strip()
+    if len(file_base.encode("utf-8")) > 240:
+        file_base = file_base.encode("utf-8")[:240].decode("utf-8", errors="ignore").strip()
     file_name = f"{file_base}.md"
     
     heading_to_use = dh if dh else file_base
